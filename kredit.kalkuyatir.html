@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kredit Kalkulyatori</title>
+<style>
+body {
+    font-family: sans-serif;
+    background: #041830; 
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 50px;
+    color: #000;
+}
+
+.calculator {
+    background: #fff; 
+    border-radius: 15px;
+    padding: 25px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+h2 { text-align: center; color: #041830; margin-bottom: 20px; }
+
+input, button {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+button {
+    background: #041830;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover { background: #1a2b5a; }
+
+.result { margin-top: 20px; text-align: center; font-weight: bold; color: #041830; }
+
+table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #041830;
+    padding: 8px;
+    text-align: center;
+}
+
+th { background: #041830; color: #fff; }
+tr:nth-child(even) { background: #f2f2f2; }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+    <h2>Kredit Kalkulyatori</h2>
+
+    <label>Kredit summasi (so'm)</label>
+    <input type="number" id="amount" placeholder="Masalan: 1000000">
+
+    <label>Yillik foiz (%)</label>
+    <input type="number" id="interest" placeholder="Masalan: 12">
+
+    <label>Muddat (oy)</label>
+    <input type="number" id="months" placeholder="Masalan: 12">
+
+    <button onclick="calculateLoan()">Hisoblash</button>
+
+    <div class="result" id="result"></div>
+    <div id="schedule"></div>
+</div>
+
+<script>
+function calculateLoan() {
+    let amount = parseFloat(document.getElementById('amount').value);
+    let interest = parseFloat(document.getElementById('interest').value);
+    let months = parseInt(document.getElementById('months').value);
+
+    if (!amount || !interest || !months) {
+        document.getElementById('result').innerText = "Iltimos, hamma maydonni to'ldiring!";
+        document.getElementById('schedule').innerHTML = "";
+        return;
+    }
+
+    let monthlyRate = interest / 100 / 12;
+    let monthlyPayment = amount * (monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+    monthlyPayment = Math.round(monthlyPayment);
+
+    document.getElementById('result').innerText = "Oylik to'lov: " + monthlyPayment.toLocaleString() + " so'm";
+
+    let remaining = amount;
+    let table = "<table><tr><th>Oy</th><th>Oylik to'lov</th><th>Asosiy qarz</th><th>Foiz</th><th>Qolgan qarz</th></tr>";
+
+    for (let i = 1; i <= months; i++) {
+        let interestPart = remaining * monthlyRate;
+        let principalPart = monthlyPayment - interestPart;
+        remaining -= principalPart;
+        if (remaining < 0) remaining = 0;
+
+        table += `<tr>
+            <td>${i}</td>
+            <td>${monthlyPayment.toLocaleString()}</td>
+            <td>${Math.round(principalPart).toLocaleString()}</td>
+            <td>${Math.round(interestPart).toLocaleString()}</td>
+            <td>${Math.round(remaining).toLocaleString()}</td>
+        </tr>`;
+    }
+
+    table += "</table>";
+    document.getElementById('schedule').innerHTML = table;
+}
+</script>
+
+</body>
+</html>
